@@ -4,6 +4,15 @@ import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { TelephonyModule } from './telephony/telephony.module';
 import { AuthModule } from './auth';
+import { ProvidersModule } from './providers/providers.module.js';
+import { DatabaseModule } from './database/database.module.js';
+import { CampaignsModule } from './campaigns/campaigns.module.js';
+import { LeadsModule } from './leads/leads.module.js';
+import { VoicePipelineModule } from './voice-pipeline/voice-pipeline.module.js';
+import { DialerModule } from './dialer/dialer.module.js';
+import { WebhooksModule } from './webhooks/webhooks.module.js';
+import { CallLogsModule } from './call-logs/call-logs.module.js';
+import { InboundModule } from './inbound/inbound.module.js';
 
 @Module({
   imports: [
@@ -13,6 +22,15 @@ import { AuthModule } from './auth';
     }),
     AuthModule,
     TelephonyModule,
+    ProvidersModule,
+    DatabaseModule,
+    CampaignsModule,
+    LeadsModule,
+    VoicePipelineModule,
+    DialerModule,
+    WebhooksModule,
+    CallLogsModule,
+    InboundModule,
   ],
   controllers: [AppController],
   providers: [AppService],
