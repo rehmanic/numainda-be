@@ -36,7 +36,9 @@ export class WebhooksController {
   ): Promise<{ received: boolean }> {
     try {
       const event = this.callControl.parseWebhookEvent(payload, headers);
-      this.logger.log(`Received call event "${event.type}" for call ${event.callId}`);
+      this.logger.log(
+        `Received call event "${event.type}" (raw: "${payload?.data?.event_type}") for call ${event.callId}`,
+      );
 
       // Handle the call lifecycle event in background to return 200 immediately to Telnyx
       this.dialerService

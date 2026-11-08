@@ -55,5 +55,22 @@ describe('TelnyxCallControlService', () => {
 
     expect(event.type).toBe('call.machine.detected');
   });
+
+  it('should parse premium machine detection human result correctly', () => {
+    const event = service.parseWebhookEvent(
+      {
+        data: {
+          event_type: 'call.machine.premium.detection.ended',
+          payload: {
+            call_control_id: 'v2:test-call-id',
+            result: 'human',
+          },
+        },
+      },
+      {},
+    );
+
+    expect(event.type).toBe('call.human.detected');
+  });
 });
 

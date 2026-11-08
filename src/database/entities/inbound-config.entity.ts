@@ -51,3 +51,4 @@ export class InboundConfig {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
+

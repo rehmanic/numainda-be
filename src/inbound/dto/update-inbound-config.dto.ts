@@ -49,3 +49,4 @@ export class UpdateInboundConfigDto {
   @IsOptional()
   isAgentAvailable?: boolean;
 }
+

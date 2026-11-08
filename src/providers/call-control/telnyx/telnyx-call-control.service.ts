@@ -82,6 +82,11 @@ export class TelnyxCallControlService implements ICallControlProvider {
     await this.request(`/calls/${callId}/actions/streaming_start`, 'POST', {
       stream_url: wsUrl,
       stream_track: 'both_tracks',
+      stream_bidirectional_mode: 'rtp',
+      stream_bidirectional_codec: 'PCMU',
+      stream_bidirectional_sampling_rate: 8000,
+      stream_bidirectional_target_legs: 'both',
+      enable_reconnect: true,
     });
   }
 
@@ -131,9 +136,13 @@ export class TelnyxCallControlService implements ICallControlProvider {
       case 'call.hangup':
         type = 'call.hangup';
         break;
-      case 'call.machine.detection.ended': {
+      case 'call.machine.detection.ended':
+      case 'call.machine.premium.detection.ended': {
         const result = eventPayload.result;
-        type = result === 'machine' ? 'call.machine.detected' : 'call.human.detected';
+        type =
+          result === 'machine' || result === 'beep'
+            ? 'call.machine.detected'
+            : 'call.human.detected';
         break;
       }
       case 'call.recording.saved':
