@@ -26,6 +26,9 @@ export class MediaStreamGateway
   // Map socket -> callId
   private readonly socketToCallId = new Map<WebSocket, string>();
 
+  // Buffer outbound chunks if synthesized before 'start' event received
+  private readonly outboundBuffer = new Map<string, Buffer[]>();
+
   constructor(
     @Inject(forwardRef(() => VoicePipelineService))
     private readonly voicePipeline: VoicePipelineService,
@@ -67,6 +70,18 @@ export class MediaStreamGateway
         this.logger.log(
           `Media stream started for call ${callControlId} (stream: ${streamId})`,
         );
+
+        // Flush any outbound chunks queued while WebSocket was connecting
+        const pending = this.outboundBuffer.get(callControlId);
+        if (pending && pending.length > 0) {
+          this.logger.log(
+            `Flushing ${pending.length} buffered outbound audio chunks for call ${callControlId}`,
+          );
+          for (const chunk of pending) {
+            this.sendAudioChunk(callControlId, chunk);
+          }
+          this.outboundBuffer.delete(callControlId);
+        }
       }
     } else if (event === 'media') {
       const callId = this.socketToCallId.get(client);
@@ -97,6 +112,10 @@ export class MediaStreamGateway
   sendAudioChunk(callId: string, mulawChunk: Buffer): void {
     const conn = this.callSockets.get(callId);
     if (!conn || conn.socket.readyState !== WebSocket.OPEN) {
+      if (!this.outboundBuffer.has(callId)) {
+        this.outboundBuffer.set(callId, []);
+      }
+      this.outboundBuffer.get(callId)!.push(mulawChunk);
       return;
     }
 

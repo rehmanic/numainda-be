@@ -408,6 +408,13 @@ export class DialerService {
 
     // 2. Prepare campaign & lead info
     const isQuick = callLog.metadata?.isQuickDial;
+    const leadName = callLog.lead?.name || callLog.metadata?.leadName;
+    const initialGreeting =
+      callLog.metadata?.initialGreeting ||
+      (leadName
+        ? `Hello ${leadName}! How are you doing today?`
+        : 'Hello! How are you doing today?');
+
     const campaignConfig = {
       systemPrompt:
         callLog.campaign?.systemPrompt ||
@@ -423,6 +430,7 @@ export class DialerService {
         'aura-asteria-en',
       voiceSettings: callLog.campaign?.voiceSettings,
       transferNumber: callLog.campaign?.transferNumber,
+      initialGreeting,
     };
 
     const leadInfo = {

@@ -54,9 +54,11 @@ export class VoicePipelineService {
       llmProvider: this.llmProvider,
     });
 
-    await session.start();
+    // Register session IMMEDIATELY in map so incoming audio chunks are never dropped
     this.sessions.set(options.callId, session);
     this.logger.log(`Created pipeline session for call ${options.callId}`);
+
+    await session.start();
 
     return session;
   }

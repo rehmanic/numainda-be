@@ -58,6 +58,7 @@ export class PipelineSession {
   private isProcessing = false;
   private isSpeaking = false;
   private isClosed = false;
+  private readonly earlyAudioBuffer: Buffer[] = [];
 
   private readonly onAudioOutput?: (chunk: Buffer) => void;
   private readonly onTranscript?: (speaker: 'user' | 'assistant', text: string) => void;
@@ -121,7 +122,24 @@ export class PipelineSession {
       this.logger.debug('STT stream closed');
     });
 
-    // If an initial greeting was configured (e.g. for inbound calls), speak it immediately
+    // Flush any early audio chunks received during STT connection handshake
+    while (this.earlyAudioBuffer.length > 0) {
+      const chunk = this.earlyAudioBuffer.shift();
+      if (chunk) {
+        try {
+          const transcoded = AudioTranscoder.transcode(
+            chunk,
+            this.telephonyFormat,
+            this.sttProvider.inputFormat,
+          );
+          this.sttStream.write(transcoded);
+        } catch (err: any) {
+          this.logger.warn(`Error writing buffered audio chunk: ${err.message}`);
+        }
+      }
+    }
+
+    // If an initial greeting was configured (e.g. for inbound or outbound calls), speak it immediately
     if (this.campaignConfig.initialGreeting) {
       await this.speakText(this.campaignConfig.initialGreeting);
     }
@@ -170,7 +188,13 @@ export class PipelineSession {
    * Push incoming audio chunk from the PSTN / WebRTC media stream into STT.
    */
   pushAudio(chunk: Buffer): void {
-    if (this.isClosed || !this.sttStream) return;
+    if (this.isClosed) return;
+
+    if (!this.sttStream) {
+      // Buffer early incoming audio while STT WebSocket is establishing
+      this.earlyAudioBuffer.push(chunk);
+      return;
+    }
 
     try {
       // Transcode telephony (8kHz mulaw) -> STT provider expected format (e.g. 16kHz linear16)
