@@ -96,51 +96,56 @@ export class PipelineSession {
   async start(): Promise<void> {
     this.logger.log('Starting voice pipeline session');
 
-    this.sttStream = await this.sttProvider.createStream({
-      language: 'en',
-      interimResults: true,
-    });
+    try {
+      this.sttStream = await this.sttProvider.createStream({
+        language: 'en',
+        interimResults: true,
+      });
 
-    // 1. Barge-In: detect speech onset from STT Voice Activity Detection
-    this.sttStream.on('speech_start', () => {
-      this.handleBargeIn();
-    });
+      // 1. Barge-In: detect speech onset from STT Voice Activity Detection
+      this.sttStream.on('speech_start', () => {
+        this.handleBargeIn();
+      });
 
-    // 2. Transcripts: listen for finalized caller speech
-    this.sttStream.on('transcript', (result: TranscriptResult) => {
-      if (result.isFinal && result.text.trim()) {
-        this.handleCallerSpeech(result.text.trim());
-      }
-    });
+      // 2. Transcripts: listen for finalized caller speech
+      this.sttStream.on('transcript', (result: TranscriptResult) => {
+        if (result.isFinal && result.text.trim()) {
+          this.handleCallerSpeech(result.text.trim());
+        }
+      });
 
-    this.sttStream.on('error', (err: Error) => {
-      this.logger.error(`STT error: ${err.message}`, err.stack);
-      this.onError?.(err);
-    });
+      this.sttStream.on('error', (err: Error) => {
+        this.logger.error(`STT error: ${err.message}`, err.stack);
+        this.onError?.(err);
+      });
 
-    this.sttStream.on('close', () => {
-      this.logger.debug('STT stream closed');
-    });
+      this.sttStream.on('close', () => {
+        this.logger.debug('STT stream closed');
+      });
 
-    // Flush any early audio chunks received during STT connection handshake
-    while (this.earlyAudioBuffer.length > 0) {
-      const chunk = this.earlyAudioBuffer.shift();
-      if (chunk) {
-        try {
-          const transcoded = AudioTranscoder.transcode(
-            chunk,
-            this.telephonyFormat,
-            this.sttProvider.inputFormat,
-          );
-          this.sttStream.write(transcoded);
-        } catch (err: any) {
-          this.logger.warn(`Error writing buffered audio chunk: ${err.message}`);
+      // Flush any early audio chunks received during STT connection handshake
+      while (this.earlyAudioBuffer.length > 0) {
+        const chunk = this.earlyAudioBuffer.shift();
+        if (chunk) {
+          try {
+            const transcoded = AudioTranscoder.transcode(
+              chunk,
+              this.telephonyFormat,
+              this.sttProvider.inputFormat,
+            );
+            this.sttStream.write(transcoded);
+          } catch (err: any) {
+            this.logger.warn(`Error writing buffered audio chunk: ${err.message}`);
+          }
         }
       }
+    } catch (err: any) {
+      this.logger.error(`Failed to initialize STT stream: ${err.message}`, err.stack);
     }
 
     // If an initial greeting was configured (e.g. for inbound or outbound calls), speak it immediately
     if (this.campaignConfig.initialGreeting) {
+      this.logger.log(`Speaking initial greeting: "${this.campaignConfig.initialGreeting}"`);
       await this.speakText(this.campaignConfig.initialGreeting);
     }
   }

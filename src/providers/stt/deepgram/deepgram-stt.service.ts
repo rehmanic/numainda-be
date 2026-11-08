@@ -131,9 +131,20 @@ export class DeepgramSTTService implements ISTTProvider {
       channels: this.inputFormat.channels,
     });
 
-    await socket.waitForOpen();
-    this.logger.debug('Deepgram STT stream opened');
+    const stream = new DeepgramSTTStream(socket);
 
-    return new DeepgramSTTStream(socket);
+    socket.connect();
+    await Promise.race([
+      socket.waitForOpen(),
+      new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error('Deepgram STT connection timed out after 5s')),
+          5000,
+        ),
+      ),
+    ]);
+    this.logger.log('Deepgram STT stream opened successfully');
+
+    return stream;
   }
 }
