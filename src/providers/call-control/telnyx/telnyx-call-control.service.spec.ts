@@ -72,5 +72,22 @@ describe('TelnyxCallControlService', () => {
 
     expect(event.type).toBe('call.human.detected');
   });
+
+  it('should retry transient fetch errors and succeed when next attempt passes', async () => {
+    let callCount = 0;
+    (global as any).fetch = jest.fn().mockImplementation(async () => {
+      callCount++;
+      if (callCount === 1) {
+        throw new TypeError('fetch failed');
+      }
+      return {
+        ok: true,
+        json: async () => ({ data: { call_control_id: 'v2:recovered' } }),
+      };
+    });
+
+    await expect(service.answer('v2:call_123')).resolves.not.toThrow();
+    expect(callCount).toBe(2);
+  });
 });
 

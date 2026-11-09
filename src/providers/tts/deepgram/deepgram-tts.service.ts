@@ -110,6 +110,24 @@ export class DeepgramTTSService implements ITTSProvider {
     this.logger.log('Deepgram TTS provider initialised');
   }
 
+  private async generateWithRetry(options: any, maxRetries = 2): Promise<any> {
+    let lastErr: any;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await this.client.speak.v1.audio.generate(options);
+      } catch (err: any) {
+        lastErr = err;
+        if (attempt < maxRetries) {
+          this.logger.warn(
+            `Deepgram TTS generate failed (attempt ${attempt}/${maxRetries}): ${err.message}. Retrying...`,
+          );
+          await new Promise((r) => setTimeout(r, 200));
+        }
+      }
+    }
+    throw lastErr;
+  }
+
   // ── Full-text synthesis ─────────────────────
 
   async synthesize(
@@ -121,7 +139,7 @@ export class DeepgramTTSService implements ITTSProvider {
 
     setImmediate(async () => {
       try {
-        const response = await this.client.speak.v1.audio.generate({
+        const response = await this.generateWithRetry({
           text,
           model: voiceId as any,
           encoding: 'mulaw' as any,
@@ -245,7 +263,7 @@ export class DeepgramTTSService implements ITTSProvider {
     voiceId: string,
     stream: DeepgramTTSStream,
   ): Promise<void> {
-    const response = await this.client.speak.v1.audio.generate({
+    const response = await this.generateWithRetry({
       text,
       model: voiceId as any,
       encoding: 'mulaw' as any,

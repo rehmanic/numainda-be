@@ -28,28 +28,57 @@ export class TelnyxCallControlService implements ICallControlProvider {
     endpoint: string,
     method: 'GET' | 'POST' | 'DELETE' = 'POST',
     body?: Record<string, any>,
+    maxRetries = 3,
   ): Promise<T> {
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let lastError: any;
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      this.logger.error(
-        `Telnyx API error [${response.status}] ${endpoint}: ${errorText}`,
-      );
-      throw new Error(
-        `Telnyx API error (${response.status}): ${errorText || response.statusText}`,
-      );
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+          method,
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          // Do not retry client 4xx errors except 429 rate limit
+          if (response.status !== 429 && response.status < 500) {
+            this.logger.error(
+              `Telnyx API error [${response.status}] ${endpoint}: ${errorText}`,
+            );
+            throw new Error(
+              `Telnyx API error (${response.status}): ${errorText || response.statusText}`,
+            );
+          }
+          throw new Error(
+            `Telnyx transient error (${response.status}): ${errorText || response.statusText}`,
+          );
+        }
+
+        return response.json();
+      } catch (err: any) {
+        lastError = err;
+        // If it's a non-retryable 4xx error, throw immediately
+        if (err.message?.includes('Telnyx API error (4')) {
+          throw err;
+        }
+
+        if (attempt < maxRetries) {
+          const delay = attempt * 300;
+          this.logger.warn(
+            `Telnyx request ${method} ${endpoint} failed (attempt ${attempt}/${maxRetries}): ${err.message}. Retrying in ${delay}ms...`,
+          );
+          await new Promise((r) => setTimeout(r, delay));
+        }
+      }
     }
 
-    return response.json();
+    throw lastError;
   }
 
   async dial(options: DialOptions): Promise<{ callId: string }> {
