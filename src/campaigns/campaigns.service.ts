@@ -7,8 +7,8 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Campaign } from '../database/entities/index.js';
+import { Repository, In } from 'typeorm';
+import { Campaign, Lead } from '../database/entities/index.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { UpdateCampaignDto } from './dto/update-campaign.dto.js';
 import { DialerService } from '../dialer/dialer.service.js';
@@ -18,6 +18,8 @@ export class CampaignsService {
   constructor(
     @InjectRepository(Campaign)
     private readonly campaignRepo: Repository<Campaign>,
+    @InjectRepository(Lead)
+    private readonly leadRepo: Repository<Lead>,
     @Optional()
     @Inject(forwardRef(() => DialerService))
     private readonly dialerService?: DialerService,
@@ -81,6 +83,27 @@ export class CampaignsService {
 
   async launch(userId: string, id: string): Promise<Campaign> {
     const campaign = await this.findOne(userId, id);
+
+    // If all leads were already completed or failed, reset them to pending so the campaign can run
+    const activeLeadCount = await this.leadRepo.count({
+      where: {
+        campaignId: id,
+        status: In(['pending', 'queued', 'calling']),
+      },
+    });
+
+    if (activeLeadCount === 0) {
+      await this.leadRepo.update(
+        { campaignId: id },
+        {
+          status: 'pending',
+          attemptCount: 0,
+          nextRetryAt: null as any,
+          lastAttemptAt: null as any,
+        },
+      );
+    }
+
     campaign.status = 'active';
     const saved = await this.campaignRepo.save(campaign);
     this.dialerService?.processCampaignQueue(id).catch(() => {});
@@ -100,5 +123,25 @@ export class CampaignsService {
     const campaign = await this.findOne(userId, id);
     campaign.status = 'completed';
     return this.campaignRepo.save(campaign);
+  }
+
+  async rerun(userId: string, id: string): Promise<Campaign> {
+    const campaign = await this.findOne(userId, id);
+
+    // Reset all leads back to 'pending' with 0 attempts
+    await this.leadRepo.update(
+      { campaignId: id },
+      {
+        status: 'pending',
+        attemptCount: 0,
+        nextRetryAt: null as any,
+        lastAttemptAt: null as any,
+      },
+    );
+
+    campaign.status = 'active';
+    const saved = await this.campaignRepo.save(campaign);
+    this.dialerService?.processCampaignQueue(id).catch(() => {});
+    return saved;
   }
 }

@@ -11,7 +11,7 @@ import type {
 @Injectable()
 export class GeminiLLMService implements ILLMProvider {
   readonly name = 'gemini';
-  private readonly defaultModel = 'gemini-2.5-flash';
+  private readonly defaultModel = 'gemini-3.5-flash';
   private readonly logger = new Logger(GeminiLLMService.name);
   private readonly client: GoogleGenAI;
 
@@ -19,6 +19,13 @@ export class GeminiLLMService implements ILLMProvider {
     const apiKey = this.configService.getOrThrow<string>('GEMINI_API_KEY');
     this.client = new GoogleGenAI({ apiKey });
     this.logger.log('Gemini LLM provider initialised');
+  }
+
+  private resolveModel(model?: string): string {
+    if (!model || model === 'gemini-2.5-flash' || model === 'gemini-3.8-flash') {
+      return this.defaultModel;
+    }
+    return model;
   }
 
   private formatMessages(messages: ChatMessage[]) {
@@ -37,9 +44,10 @@ export class GeminiLLMService implements ILLMProvider {
 
   async chat(messages: ChatMessage[], config?: LLMConfig): Promise<string> {
     const { systemInstruction, contents } = this.formatMessages(messages);
+    const model = this.resolveModel(config?.model);
 
     const response = await this.client.models.generateContent({
-      model: config?.model ?? this.defaultModel,
+      model,
       contents,
       config: {
         systemInstruction,
@@ -56,9 +64,11 @@ export class GeminiLLMService implements ILLMProvider {
     config?: LLMConfig,
   ): AsyncIterable<LLMStreamChunk> {
     const { systemInstruction, contents } = this.formatMessages(messages);
+    const model = this.resolveModel(config?.model);
 
+    this.logger.log(`Requesting LLM stream from model: ${model}`);
     const responseStream = await this.client.models.generateContentStream({
-      model: config?.model ?? this.defaultModel,
+      model,
       contents,
       config: {
         systemInstruction,
@@ -70,6 +80,7 @@ export class GeminiLLMService implements ILLMProvider {
     for await (const chunk of responseStream) {
       const text = chunk.text ?? '';
       if (text) {
+        this.logger.debug(`LLM chunk: "${text}"`);
         yield { text, isDone: false };
       }
     }

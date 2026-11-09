@@ -29,6 +29,13 @@ import { Campaign, Lead, CallLog, InboundConfig } from './entities/index.js';
               ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
               : !isProd,
             ssl,
+            extra: {
+              max: 10,
+              idleTimeoutMillis: 20000,
+              connectionTimeoutMillis: 10000,
+              keepAlive: true,
+              keepAliveInitialDelayMillis: 10000,
+            },
           };
         }
 

@@ -1,10 +1,11 @@
 import { Repository } from 'typeorm';
 import { CampaignsService } from './campaigns.service';
-import { Campaign } from '../database/entities';
+import { Campaign, Lead } from '../database/entities';
 
 describe('CampaignsService', () => {
   let service: CampaignsService;
   let repo: Partial<Record<keyof Repository<Campaign>, jest.Mock>>;
+  let leadRepo: Partial<Record<keyof Repository<Lead>, jest.Mock>>;
 
   beforeEach(() => {
     repo = {
@@ -17,7 +18,15 @@ describe('CampaignsService', () => {
       remove: jest.fn().mockResolvedValue(undefined),
     };
 
-    service = new CampaignsService(repo as unknown as Repository<Campaign>);
+    leadRepo = {
+      count: jest.fn().mockResolvedValue(1),
+      update: jest.fn().mockResolvedValue({ affected: 1 }),
+    };
+
+    service = new CampaignsService(
+      repo as unknown as Repository<Campaign>,
+      leadRepo as unknown as Repository<Lead>,
+    );
   });
 
   it('should be defined', () => {

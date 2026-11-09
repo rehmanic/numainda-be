@@ -19,6 +19,7 @@ export interface CreateSessionOptions {
   campaign: PipelineSessionConfig['campaign'];
   lead?: PipelineSessionConfig['lead'];
   onAudioOutput?: (chunk: Buffer) => void;
+  onClearAudio?: () => void;
   onTranscript?: (speaker: 'user' | 'assistant', text: string) => void;
   onTransfer?: (to: string) => void;
   onError?: (err: Error) => void;

@@ -61,7 +61,7 @@ export class CreateCampaignDto {
   @IsOptional()
   llmProvider?: string;
 
-  @ApiPropertyOptional({ description: 'LLM model', default: 'gemini-2.5-flash' })
+  @ApiPropertyOptional({ description: 'LLM model', default: 'gemini-3.5-flash' })
   @IsString()
   @IsOptional()
   llmModel?: string;

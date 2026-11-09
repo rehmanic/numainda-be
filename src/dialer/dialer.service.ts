@@ -247,6 +247,7 @@ export class DialerService {
           `Incoming call detected on webhook: ${event.callId} from ${event.data?.from || 'unknown'}`,
         );
         const inboundConfig = await this.inboundConfigRepo.findOne({
+          where: {},
           order: { createdAt: 'ASC' },
         });
         const defaultUserId = inboundConfig?.userId || 'system_inbound';
@@ -303,11 +304,8 @@ export class DialerService {
         if (callLog.direction === 'inbound') {
           await this.startInboundMediaStreamingAndPipeline(callLog);
         } else {
-          // If AMD is disabled, start audio pipeline right away
-          const isAmdEnabled = callLog.campaign?.amdEnabled ?? true;
-          if (!isAmdEnabled) {
-            await this.startMediaStreamingAndPipeline(callLog);
-          }
+          // Start streaming and pipeline immediately upon pickup so greeting speaks without 15s delay
+          await this.startMediaStreamingAndPipeline(callLog);
         }
         break;
       }
@@ -315,7 +313,10 @@ export class DialerService {
       case 'call.human.detected':
         callLog.amdResult = 'human';
         await this.callLogRepo.save(callLog);
-        await this.startMediaStreamingAndPipeline(callLog);
+        // Ensure pipeline is running if not started already
+        if (!this.voicePipeline.getSession(callLog.callSid)) {
+          await this.startMediaStreamingAndPipeline(callLog);
+        }
         break;
 
       case 'call.machine.detected':
@@ -423,7 +424,7 @@ export class DialerService {
       llmModel:
         callLog.campaign?.llmModel ||
         callLog.metadata?.llmModel ||
-        'gemini-2.5-flash',
+        'gemini-3.5-flash',
       voiceId:
         callLog.campaign?.voiceId ||
         callLog.metadata?.voiceId ||
@@ -446,6 +447,9 @@ export class DialerService {
       lead: leadInfo,
       onAudioOutput: (mulawChunk) => {
         this.mediaGateway.sendAudioChunk(callLog.callSid, mulawChunk);
+      },
+      onClearAudio: () => {
+        this.mediaGateway.clearAudioQueue(callLog.callSid);
       },
       onTransfer: (transferNumber) => {
         callLog.transferredTo = transferNumber;
@@ -522,7 +526,7 @@ export class DialerService {
       'Hello! Thank you for calling Numainda. How can I assist you today?';
 
     const voiceId = config?.voiceId || 'aura-asteria-en';
-    const llmModel = config?.llmModel || 'gemini-2.5-flash';
+    const llmModel = config?.llmModel || 'gemini-3.5-flash';
     const sipUsername = this.configService.get<string>('TELNYX_SIP_USERNAME');
 
     const transferDestination =
@@ -546,6 +550,9 @@ export class DialerService {
       },
       onAudioOutput: (mulawChunk) => {
         this.mediaGateway.sendAudioChunk(callLog.callSid, mulawChunk);
+      },
+      onClearAudio: () => {
+        this.mediaGateway.clearAudioQueue(callLog.callSid);
       },
       onTransfer: async (dest) => {
         callLog.transferredTo = dest;

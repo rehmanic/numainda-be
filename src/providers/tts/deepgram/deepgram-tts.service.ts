@@ -96,8 +96,8 @@ export class DeepgramTTSService implements ITTSProvider {
   readonly name = 'deepgram';
 
   readonly outputFormat: AudioFormat = {
-    encoding: 'linear16',
-    sampleRate: 24_000,
+    encoding: 'mulaw',
+    sampleRate: 8_000,
     channels: 1,
   };
 
@@ -124,22 +124,32 @@ export class DeepgramTTSService implements ITTSProvider {
         const response = await this.client.speak.v1.audio.generate({
           text,
           model: voiceId as any,
-          encoding: 'linear16' as any,
-          sample_rate: this.outputFormat.sampleRate,
+          encoding: 'mulaw' as any,
+          sample_rate: 8000,
+          container: 'none' as any,
         });
 
-        const readable = response.stream();
+        const readable = response.stream?.();
         if (readable) {
-          const reader = readable.getReader();
-          while (true) {
-            if (stream.isCancelled) break;
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) {
-              stream._emitAudio(Buffer.from(value));
+          if (typeof (readable as any).getReader === 'function') {
+            const reader = (readable as any).getReader();
+            while (true) {
+              if (stream.isCancelled) break;
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) {
+                stream._emitAudio(Buffer.isBuffer(value) ? value : Buffer.from(value));
+              }
+            }
+          } else if (typeof (readable as any)[Symbol.asyncIterator] === 'function') {
+            for await (const chunk of (readable as any)) {
+              if (stream.isCancelled) break;
+              if (chunk) {
+                stream._emitAudio(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+              }
             }
           }
-        } else {
+        } else if (typeof response.arrayBuffer === 'function') {
           const arrayBuf = await response.arrayBuffer();
           if (!stream.isCancelled) {
             stream._emitAudio(Buffer.from(arrayBuf));
@@ -169,19 +179,21 @@ export class DeepgramTTSService implements ITTSProvider {
     setImmediate(async () => {
       try {
         let buffer = '';
-        const sentenceEnders = /[.!?]\s/;
+        const clauseEnders = /[.!?](\s+|$)|[,;]\s+/;
 
         for await (const chunk of textStream) {
           if (stream.isCancelled) break;
           buffer += chunk;
 
-          while (sentenceEnders.test(buffer)) {
-            const match = buffer.match(sentenceEnders)!;
-            const splitIdx = match.index! + 1;
+          while (true) {
+            const match = buffer.match(clauseEnders);
+            if (!match) break;
+            const splitIdx = match.index! + match[0].length;
             const sentence = buffer.slice(0, splitIdx).trim();
             buffer = buffer.slice(splitIdx).trimStart();
 
-            if (sentence) {
+            if (sentence && sentence.length > 2) {
+              this.logger.log(`Synthesizing streaming chunk: "${sentence}"`);
               await this.synthesizeChunk(sentence, voiceId, stream);
               if (stream.isCancelled) break;
             }
@@ -189,6 +201,7 @@ export class DeepgramTTSService implements ITTSProvider {
         }
 
         if (!stream.isCancelled && buffer.trim()) {
+          this.logger.log(`Synthesizing trailing chunk: "${buffer.trim()}"`);
           await this.synthesizeChunk(buffer.trim(), voiceId, stream);
         }
 
@@ -216,8 +229,9 @@ export class DeepgramTTSService implements ITTSProvider {
     const response = await this.client.speak.v1.audio.generate({
       text: sampleText,
       model: voiceId as any,
-      encoding: 'linear16' as any,
-      sample_rate: this.outputFormat.sampleRate,
+      encoding: 'mulaw' as any,
+      sample_rate: 8000,
+      container: 'none' as any,
     });
 
     const arrayBuf = await response.arrayBuffer();
@@ -234,22 +248,32 @@ export class DeepgramTTSService implements ITTSProvider {
     const response = await this.client.speak.v1.audio.generate({
       text,
       model: voiceId as any,
-      encoding: 'linear16' as any,
-      sample_rate: this.outputFormat.sampleRate,
+      encoding: 'mulaw' as any,
+      sample_rate: 8000,
+      container: 'none' as any,
     });
 
-    const readable = response.stream();
+    const readable = response.stream?.();
     if (readable) {
-      const reader = readable.getReader();
-      while (true) {
-        if (stream.isCancelled) break;
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          stream._emitAudio(Buffer.from(value));
+      if (typeof (readable as any).getReader === 'function') {
+        const reader = (readable as any).getReader();
+        while (true) {
+          if (stream.isCancelled) break;
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            stream._emitAudio(Buffer.isBuffer(value) ? value : Buffer.from(value));
+          }
+        }
+      } else if (typeof (readable as any)[Symbol.asyncIterator] === 'function') {
+        for await (const chunk of (readable as any)) {
+          if (stream.isCancelled) break;
+          if (chunk) {
+            stream._emitAudio(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          }
         }
       }
-    } else {
+    } else if (typeof response.arrayBuffer === 'function') {
       const arrayBuf = await response.arrayBuffer();
       if (!stream.isCancelled) {
         stream._emitAudio(Buffer.from(arrayBuf));

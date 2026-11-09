@@ -57,7 +57,7 @@ export class Campaign {
   @Column({ name: 'llm_provider', default: 'gemini' })
   llmProvider: string;
 
-  @Column({ name: 'llm_model', default: 'gemini-2.5-flash' })
+  @Column({ name: 'llm_model', default: 'gemini-3.5-flash' })
   llmModel: string;
 
   @Column({ name: 'tts_provider', default: 'deepgram' })

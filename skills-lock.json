@@ -7,6 +7,48 @@
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "computedHash": "b2888e4f4e8c0af3bfd557575a64b905c44e6248c3101d72077816882b3a92b9"
     },
+    "deepgram-js-audio-intelligence": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-audio-intelligence/SKILL.md",
+      "computedHash": "52cc5dfaca026eaadc891ec0b23c348c4234179963d80485d2176accd2f5b6c5"
+    },
+    "deepgram-js-conversational-stt": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-conversational-stt/SKILL.md",
+      "computedHash": "70f7b6ee02bd412a5a3afe331b7168994f8c553c08f6d454f4f95f6664d63e55"
+    },
+    "deepgram-js-management-api": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-management-api/SKILL.md",
+      "computedHash": "2000a43137fa71d90ef3b6737b32075891087f8067b0f74dbd0812ff4c3bdf80"
+    },
+    "deepgram-js-speech-to-text": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-speech-to-text/SKILL.md",
+      "computedHash": "7230a28b8f5ed650e9639e684780a75a9665d9e95ffb2bf66386f3e6d0631705"
+    },
+    "deepgram-js-text-intelligence": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-text-intelligence/SKILL.md",
+      "computedHash": "b1568311c8cab3073bc2e68ba024d9f30ef0ad5e4ed89fbcfc5b569903b251a7"
+    },
+    "deepgram-js-text-to-speech": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-text-to-speech/SKILL.md",
+      "computedHash": "43a5cac6caba0e2c4296c8828ba322a9b3e255db59ee87564ec61893740fe900"
+    },
+    "deepgram-js-voice-agent": {
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/deepgram-js-voice-agent/SKILL.md",
+      "computedHash": "88dcf1f509c3f7857391afde9a4132ff483c1a25144682b31b34629d71c1fd13"
+    },
     "diagnosing-bugs": {
       "source": "mattpocock/skills",
       "sourceType": "github",

@@ -101,5 +101,15 @@ export class CampaignsController {
   ): Promise<Campaign> {
     return this.campaignsService.stop(userId, id);
   }
+
+  @Post(':id/rerun')
+  @ApiOperation({ summary: 'Rerun a completed or stopped campaign by resetting leads to pending' })
+  @ApiResponse({ status: 200, type: Campaign })
+  async rerun(
+    @CurrentUser('userId') userId: string,
+    @Param('id') id: string,
+  ): Promise<Campaign> {
+    return this.campaignsService.rerun(userId, id);
+  }
 }
 

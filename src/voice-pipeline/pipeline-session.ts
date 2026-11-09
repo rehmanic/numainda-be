@@ -32,6 +32,7 @@ export interface PipelineSessionConfig {
   ttsProvider: ITTSProvider;
   llmProvider: ILLMProvider;
   onAudioOutput?: (chunk: Buffer) => void;
+  onClearAudio?: () => void;
   onTranscript?: (speaker: 'user' | 'assistant', text: string) => void;
   onTransfer?: (to: string) => void;
   onError?: (err: Error) => void;
@@ -58,9 +59,12 @@ export class PipelineSession {
   private isProcessing = false;
   private isSpeaking = false;
   private isClosed = false;
+  private currentTurnId = 0;
+  private speechStartedAt = 0;
   private readonly earlyAudioBuffer: Buffer[] = [];
 
   private readonly onAudioOutput?: (chunk: Buffer) => void;
+  private readonly onClearAudio?: () => void;
   private readonly onTranscript?: (speaker: 'user' | 'assistant', text: string) => void;
   private readonly onTransfer?: (to: string) => void;
   private readonly onError?: (err: Error) => void;
@@ -75,6 +79,7 @@ export class PipelineSession {
     this.campaignConfig = config.campaign;
 
     this.onAudioOutput = config.onAudioOutput;
+    this.onClearAudio = config.onClearAudio;
     this.onTranscript = config.onTranscript;
     this.onTransfer = config.onTransfer;
     this.onError = config.onError;
@@ -96,6 +101,20 @@ export class PipelineSession {
   async start(): Promise<void> {
     this.logger.log('Starting voice pipeline session');
 
+    // 1. Concurrently initialize STT stream without blocking the initial greeting
+    const sttPromise = this.initSTT();
+
+    // 2. Play initial greeting immediately upon call answer
+    if (this.campaignConfig.initialGreeting) {
+      this.logger.log(`Speaking initial greeting: "${this.campaignConfig.initialGreeting}"`);
+      await this.speakText(this.campaignConfig.initialGreeting);
+    }
+
+    // Wait for STT handshake to finalize so session is ready for caller reply
+    await sttPromise;
+  }
+
+  private async initSTT(): Promise<void> {
     try {
       this.sttStream = await this.sttProvider.createStream({
         language: 'en',
@@ -142,12 +161,6 @@ export class PipelineSession {
     } catch (err: any) {
       this.logger.error(`Failed to initialize STT stream: ${err.message}`, err.stack);
     }
-
-    // If an initial greeting was configured (e.g. for inbound or outbound calls), speak it immediately
-    if (this.campaignConfig.initialGreeting) {
-      this.logger.log(`Speaking initial greeting: "${this.campaignConfig.initialGreeting}"`);
-      await this.speakText(this.campaignConfig.initialGreeting);
-    }
   }
 
   /**
@@ -155,14 +168,26 @@ export class PipelineSession {
    */
   async speakText(text: string): Promise<void> {
     if (this.isClosed || !text.trim()) return;
-    this.isSpeaking = true;
+    const turnId = ++this.currentTurnId;
+    this.isSpeaking = false;
     try {
       const voiceId = this.campaignConfig.voiceId || 'aura-asteria-en';
+      this.logger.log(`Synthesizing speech for: "${text}" [voice: ${voiceId}]`);
       const stream = await this.ttsProvider.synthesize(text, voiceId);
+      this.activeTTSStream = stream;
+
+      let chunkCount = 0;
+      let totalBytes = 0;
 
       await new Promise<void>((resolve) => {
         stream.on('audio', (pcmChunk: Buffer) => {
-          if (this.isClosed) return;
+          if (this.isClosed || turnId !== this.currentTurnId) return;
+          if (!this.isSpeaking) {
+            this.isSpeaking = true;
+            this.speechStartedAt = Date.now();
+          }
+          chunkCount++;
+          totalBytes += pcmChunk.length;
           const mulaw = AudioTranscoder.transcode(
             pcmChunk,
             this.ttsProvider.outputFormat,
@@ -172,20 +197,31 @@ export class PipelineSession {
         });
 
         stream.on('done', () => {
-          this.memory.addAssistantMessage(text);
-          this.onTranscript?.('assistant', text);
+          if (turnId === this.currentTurnId) {
+            this.logger.log(
+              `Finished speaking "${text}" (${chunkCount} chunks, ${totalBytes} PCM bytes synthesized)`,
+            );
+            this.memory.addAssistantMessage(text);
+            this.onTranscript?.('assistant', text);
+            this.activeTTSStream = null;
+          }
           resolve();
         });
 
         stream.on('error', (err: Error) => {
-          this.logger.error(`Error in speakText: ${err.message}`);
+          if (turnId === this.currentTurnId) {
+            this.logger.error(`Error in speakText: ${err.message}`, err.stack);
+            this.activeTTSStream = null;
+          }
           resolve();
         });
       });
     } catch (err: any) {
-      this.logger.error(`Error speaking text "${text}": ${err.message}`);
+      this.logger.error(`Error speaking text "${text}": ${err.message}`, err.stack);
     } finally {
-      this.isSpeaking = false;
+      if (turnId === this.currentTurnId) {
+        this.isSpeaking = false;
+      }
     }
   }
 
@@ -215,35 +251,53 @@ export class PipelineSession {
   }
 
   /**
-   * Barge-in handler: Caller interrupted the agent while speaking.
+   * Aborts the active turn (cancels TTS, clears queued audio on telephony stream, resets flags).
    */
-  private handleBargeIn(): void {
-    if (!this.isSpeaking && !this.isProcessing) return;
+  private abortActiveTurn(): void {
+    this.currentTurnId++;
 
-    this.logger.log('Barge-in detected: cutting off active agent response');
-
-    // Cancel TTS synthesis immediately
     if (this.activeTTSStream) {
       this.activeTTSStream.cancel();
       this.activeTTSStream = null;
     }
 
-    // Stop playback on the phone line
-    this.callControl.stopPlayback(this.callId).catch((err) => {
-      this.logger.debug(`Stop playback error (expected if already idle): ${err.message}`);
-    });
+    this.callControl.stopPlayback(this.callId).catch(() => {});
+    this.onClearAudio?.();
 
     this.isSpeaking = false;
     this.isProcessing = false;
   }
 
   /**
+   * Barge-in handler: Caller interrupted the agent while the agent is speaking.
+   */
+  private handleBargeIn(): void {
+    // Barge-in is only valid when the agent is actively emitting audio to the caller.
+    // If the agent is silent or processing tokens, VAD triggers are caller speech or room noise, not a barge-in.
+    if (!this.isSpeaking) return;
+
+    // Guard: ignore speech onset within the first 500ms of playback to prevent false triggers from acoustic echo/late phonemes
+    if (Date.now() - this.speechStartedAt < 500) {
+      return;
+    }
+
+    this.logger.log('Barge-in detected: cutting off active agent response');
+    this.abortActiveTurn();
+  }
+
+  /**
    * Processes caller speech: appends to history and triggers agent reply.
    */
   private async handleCallerSpeech(userText: string): Promise<void> {
-    if (this.isClosed) return;
+    if (this.isClosed || !userText.trim()) return;
 
     this.logger.log(`Caller said: "${userText}"`);
+
+    // If an earlier response was actively being generated or spoken, abort it to answer the new speech
+    if (this.isProcessing || this.isSpeaking) {
+      this.abortActiveTurn();
+    }
+
     this.memory.addUserMessage(userText);
     this.onTranscript?.('user', userText);
 
@@ -254,8 +308,10 @@ export class PipelineSession {
    * Runs the LLM -> TTS pipeline for an agent turn.
    */
   async generateAgentReply(): Promise<void> {
-    if (this.isProcessing || this.isClosed) return;
+    if (this.isClosed) return;
+    const turnId = ++this.currentTurnId;
     this.isProcessing = true;
+    this.isSpeaking = false;
 
     try {
       // 1. Stream response from LLM
@@ -265,13 +321,12 @@ export class PipelineSession {
       });
 
       let fullAssistantText = '';
-      const textChunks: string[] = [];
 
       // Create an async generator to feed into streaming TTS
       const self = this;
       async function* textStream() {
         for await (const chunk of llmStream) {
-          if (self.isClosed) break;
+          if (self.isClosed || turnId !== self.currentTurnId) break;
           const text = chunk.text;
           if (text) {
             fullAssistantText += text;
@@ -288,14 +343,23 @@ export class PipelineSession {
         this.campaignConfig.voiceSettings,
       );
 
+      if (turnId !== this.currentTurnId || this.isClosed) {
+        ttsStream.cancel();
+        return;
+      }
+
       this.activeTTSStream = ttsStream;
-      this.isSpeaking = true;
 
       // 3. Pipe synthesised audio chunks to the call
       ttsStream.on('audio', (pcmChunk: Buffer) => {
-        if (self.isClosed) return;
+        if (self.isClosed || turnId !== self.currentTurnId) return;
 
-        // Transcode TTS format (24kHz linear16) -> telephony format (8kHz mulaw)
+        if (!self.isSpeaking) {
+          self.isSpeaking = true;
+          self.speechStartedAt = Date.now();
+        }
+
+        // Transcode TTS format (8kHz mulaw) -> telephony format (8kHz mulaw)
         const mulawChunk = AudioTranscoder.transcode(
           pcmChunk,
           self.ttsProvider.outputFormat,
@@ -306,6 +370,8 @@ export class PipelineSession {
       });
 
       ttsStream.on('done', () => {
+        if (turnId !== self.currentTurnId) return;
+
         self.isSpeaking = false;
         self.isProcessing = false;
         self.activeTTSStream = null;
@@ -333,6 +399,8 @@ export class PipelineSession {
       });
 
       ttsStream.on('error', (err: Error) => {
+        if (turnId !== self.currentTurnId) return;
+
         self.logger.error(`TTS synthesis error: ${err.message}`);
         self.isSpeaking = false;
         self.isProcessing = false;
@@ -340,19 +408,19 @@ export class PipelineSession {
         self.onError?.(err);
       });
     } catch (err: any) {
-      this.logger.error(`Error generating agent reply: ${err.message}`, err.stack);
-      this.isProcessing = false;
-      this.isSpeaking = false;
-      this.onError?.(err);
+      if (turnId === this.currentTurnId) {
+        this.logger.error(`Error generating agent reply: ${err.message}`, err.stack);
+        this.isProcessing = false;
+        this.isSpeaking = false;
+        this.onError?.(err);
+      }
     }
   }
 
   stop(): string {
     this.isClosed = true;
-    if (this.activeTTSStream) {
-      this.activeTTSStream.cancel();
-      this.activeTTSStream = null;
-    }
+    this.abortActiveTurn();
+
     if (this.sttStream) {
       this.sttStream.close();
       this.sttStream = null;

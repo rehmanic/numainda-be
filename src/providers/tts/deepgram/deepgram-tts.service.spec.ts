@@ -19,8 +19,8 @@ describe('DeepgramTTSService', () => {
 
   it('should declare correct output audio format', () => {
     expect(service.outputFormat).toEqual({
-      encoding: 'linear16',
-      sampleRate: 24000,
+      encoding: 'mulaw',
+      sampleRate: 8000,
       channels: 1,
     });
   });

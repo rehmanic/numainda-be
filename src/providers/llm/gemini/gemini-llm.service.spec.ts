@@ -30,5 +30,12 @@ describe('GeminiLLMService', () => {
       { role: 'model', parts: [{ text: 'Hi there, how can I help?' }] },
     ]);
   });
+
+  it('should automatically upgrade deprecated gemini-2.5-flash and gemini-3.8-flash to gemini-3.5-flash', () => {
+    expect((service as any).resolveModel('gemini-2.5-flash')).toBe('gemini-3.5-flash');
+    expect((service as any).resolveModel('gemini-3.8-flash')).toBe('gemini-3.5-flash');
+    expect((service as any).resolveModel()).toBe('gemini-3.5-flash');
+    expect((service as any).resolveModel('custom-model')).toBe('custom-model');
+  });
 });
 

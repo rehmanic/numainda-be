@@ -41,7 +41,7 @@ export class InboundService {
         systemPrompt:
           'You are a professional, polite, and helpful AI receptionist for Numainda. Answer caller inquiries accurately and concisely. If the caller asks to speak with a human or representative, politely explain you are transferring them and include [TRANSFER] in your reply.',
         voiceId: 'aura-asteria-en',
-        llmModel: 'gemini-2.5-flash',
+        llmModel: 'gemini-3.5-flash',
         fallbackPhoneNumber: '+923255886433',
         isAgentAvailable: true,
       });

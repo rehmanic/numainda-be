@@ -33,7 +33,7 @@ export class InboundConfig {
   @Column({ name: 'voice_id', default: 'aura-asteria-en' })
   voiceId: string;
 
-  @Column({ name: 'llm_model', default: 'gemini-2.5-flash' })
+  @Column({ name: 'llm_model', default: 'gemini-3.5-flash' })
   llmModel: string;
 
   @Column({

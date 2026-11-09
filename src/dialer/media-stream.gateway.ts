@@ -51,6 +51,7 @@ export class MediaStreamGateway
     const callId = this.socketToCallId.get(client);
     if (callId) {
       this.logger.log(`Media stream disconnected for call ${callId}`);
+      this.clearAudioQueue(callId);
       this.callSockets.delete(callId);
       this.socketToCallId.delete(client);
     }
@@ -100,6 +101,7 @@ export class MediaStreamGateway
       const callId = this.socketToCallId.get(client);
       if (callId) {
         this.logger.log(`Media stream stop event received for call ${callId}`);
+        this.clearAudioQueue(callId);
         this.callSockets.delete(callId);
         this.socketToCallId.delete(client);
       }
@@ -108,6 +110,7 @@ export class MediaStreamGateway
 
   /**
    * Send generated agent audio back through the Telnyx media stream.
+   * Strips any container headers and forwards clean 8kHz mu-law audio.
    */
   sendAudioChunk(callId: string, mulawChunk: Buffer): void {
     const conn = this.callSockets.get(callId);
@@ -119,7 +122,10 @@ export class MediaStreamGateway
       return;
     }
 
-    const payload = mulawChunk.toString('base64');
+    const cleanChunk = this.stripWavHeaderIfNeeded(mulawChunk);
+    if (cleanChunk.length === 0) return;
+
+    const payload = cleanChunk.toString('base64');
     const msg = JSON.stringify({
       event: 'media',
       stream_id: conn.streamId,
@@ -129,6 +135,50 @@ export class MediaStreamGateway
     });
 
     conn.socket.send(msg);
+  }
+
+  private stripWavHeaderIfNeeded(chunk: Buffer): Buffer {
+    if (
+      chunk.length > 44 &&
+      chunk[0] === 0x52 && // 'R'
+      chunk[1] === 0x49 && // 'I'
+      chunk[2] === 0x46 && // 'F'
+      chunk[3] === 0x46    // 'F'
+    ) {
+      // Find the 'data' subchunk marker
+      for (let i = 12; i < Math.min(chunk.length - 8, 200); i++) {
+        if (
+          chunk[i] === 0x64 &&     // 'd'
+          chunk[i + 1] === 0x61 && // 'a'
+          chunk[i + 2] === 0x74 && // 't'
+          chunk[i + 3] === 0x61    // 'a'
+        ) {
+          return chunk.subarray(i + 8);
+        }
+      }
+      return chunk.subarray(44);
+    }
+    return chunk;
+  }
+
+  /**
+   * Clears any buffered audio for a call (used on barge-in, hangup, or stop).
+   */
+  clearAudioQueue(callId: string): void {
+    this.outboundBuffer.delete(callId);
+    const conn = this.callSockets.get(callId);
+    if (conn && conn.socket.readyState === WebSocket.OPEN) {
+      try {
+        conn.socket.send(
+          JSON.stringify({
+            event: 'clear',
+            stream_id: conn.streamId,
+          }),
+        );
+      } catch (err: any) {
+        this.logger.debug(`Failed to send clear event to Telnyx: ${err.message}`);
+      }
+    }
   }
 }
 

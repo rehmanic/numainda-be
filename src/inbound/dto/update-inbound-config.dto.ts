@@ -27,7 +27,7 @@ export class UpdateInboundConfigDto {
 
   @ApiPropertyOptional({
     description: 'LLM model ID from Google Gemini',
-    example: 'gemini-2.5-flash',
+    example: 'gemini-3.5-flash',
   })
   @IsString()
   @IsOptional()

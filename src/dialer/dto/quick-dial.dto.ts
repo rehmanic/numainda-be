@@ -25,7 +25,7 @@ export class QuickDialDto {
   @IsOptional()
   voiceId?: string;
 
-  @ApiPropertyOptional({ description: 'LLM Model', default: 'gemini-2.5-flash' })
+  @ApiPropertyOptional({ description: 'LLM Model', default: 'gemini-3.5-flash' })
   @IsString()
   @IsOptional()
   llmModel?: string;
