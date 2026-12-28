@@ -1,149 +1,273 @@
 {
-  "version": 1,
   "skills": {
     "codebase-design": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "721a6a709001482b70d4ecd3a7880a84ec158170236b999b1f14a8a321e20059",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": "b2888e4f4e8c0af3bfd557575a64b905c44e6248c3101d72077816882b3a92b9"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "deepgram-js-audio-intelligence": {
+      "computedHash": "7999901f63f1af3bac9e9fbaa91a8d01484597442b6fc5d107bf1c93b2965873",
+      "skillPath": ".agents/skills/deepgram-js-audio-intelligence/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-conversational-stt": {
+      "computedHash": "ea2c70d57ebc1d620702022ca32ade78ae5266add0712b6380df79278fb32b33",
+      "skillPath": ".agents/skills/deepgram-js-conversational-stt/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-management-api": {
+      "computedHash": "4298eb8d2a0f2dc79a5f5e0b4dbe92321d355626eac433b76b50b0a92851bc34",
+      "skillPath": ".agents/skills/deepgram-js-management-api/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-speech-to-text": {
+      "computedHash": "137ff5261c6127435f1d58548f9f6b697835896c41cad89eaa3cc8bfc1e0ddc6",
+      "skillPath": ".agents/skills/deepgram-js-speech-to-text/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-text-intelligence": {
+      "computedHash": "0e89e876a7523d382251e600fa4980d41093bd07dad526b21a7780d8ab913462",
+      "skillPath": ".agents/skills/deepgram-js-text-intelligence/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-text-to-speech": {
+      "computedHash": "8e71aa65b041ed06f5dc72e02a2548606893ccee1741f14c35177a9a86934f17",
+      "skillPath": ".agents/skills/deepgram-js-text-to-speech/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
+    },
+    "deepgram-js-voice-agent": {
+      "computedHash": "fd5a36f93cecc8840789f12e9d82473925503e94eb8cb4489dfc2cb8bcf69b3b",
+      "skillPath": ".agents/skills/deepgram-js-voice-agent/SKILL.md",
+      "source": "deepgram/deepgram-js-sdk",
+      "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "computedHash": "ede7254edbd22fcab97a0941511f7d440d8f9a249348fea97c50987ad5501674"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "9cdbb4b8f7a3aeaef82e6230c9e823500d4a8a1214c726cf342cf9829d34fc7d"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": "35e62aa423aaeab6a414bcac273f56dfb17802ef2334b41b6a3b00f28196c8cf"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "ef1641a2047b71b60f1942cd35efb47d3afc9d584dff5a0b01f8c7db923aaa08"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7",
       "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": "8ebcf017c0a59681f3c2f1ebf90e32f481954a068181a75151c44aa2c55de4b4"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "implement": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "560465496ad0669329993bfdd0604e5c93b5c2446309a76f486040010b063908",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "b6371a0a6723bad551f3adc721e3729a6a97acfc3670dc2bdea198bbe78408c0"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "improve-codebase-architecture": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5334eba3370c6124922f8819447b42fabd8df8d11008a242083b8527589a8686",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "ac2c94885f34ff8492dc12aa4543182f661f32ea1722b8d6b6c2c7045af33ae3"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "pinecone-assistant": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "d2db21c5cd53265dd9ec1df15c10237a6cf018c2d26868e292b5d5f54b4985ed",
+      "skillPath": "skills/pinecone-assistant/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-cli": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "0dac87a0c0503bd40ebfd5181ca14d1fa0bad42ecf052a606c2b1d35f207d59e",
+      "skillPath": "skills/pinecone-cli/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-docs": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "47ea976e974a85e42828f2d18ecf0d41362f8d37357bf1476c2f9e15fa9fe8f6",
+      "skillPath": "skills/pinecone-docs/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-full-text-search": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "4637ebab107b5b85fa50a9fa0367a3ae5821ac585053c251db4d8d16dbcf4ceb",
+      "skillPath": "skills/pinecone-full-text-search/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-help": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "09ec9d16bd90675759b175e2ff4b3afb4c98a4fab578025b67ecf46289274aef",
+      "skillPath": "skills/pinecone-help/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-mcp": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "0a164f09fcd547e2058a479aedd71d2ced2a8257157aca49ddf4dd6f37115996",
+      "skillPath": "skills/pinecone-mcp/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-n8n": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "8da275de54a4a2fb74fdfc1b876663a256671d7b90bb51ea7c202d95bda6daec",
+      "skillPath": "skills/pinecone-n8n/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-postgres": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "def38719aeb0a7aea3c20502cf3a086067e24d11afd1f875dcb848c08fa7e995",
+      "skillPath": "skills/pinecone-postgres/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-query": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "0e508017275ce1ceb17a542207055de57e3941b8901b466501fd18f012749b37",
+      "skillPath": "skills/pinecone-query/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
+    },
+    "pinecone-quickstart": {
+      "commit": "159d9b19b763844d04833eb7beacef83548e6bbe",
+      "computedHash": "78b701ed6894f4c5c70e13b878cde9fe1d121bd6fc67f2828eaa6077a7d30066",
+      "skillPath": "skills/pinecone-quickstart/SKILL.md",
+      "source": "pinecone-io/skills",
+      "sourceType": "github"
     },
     "research": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5bd6a6b833227dd87ee023c2d4734f4c349f290140514bb80bdc041ead1e837e",
       "skillPath": "skills/engineering/research/SKILL.md",
-      "computedHash": "c8c1cba327a6f824b554cd978079a3dadd7406d73174f8fb9bfef58824691970"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "supabase": {
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "telnyx-numbers-compliance-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "8b1f57ccc896cbd95cc6837430beb273e2ab127d73d1fcd9ae3b7ffbc87420a4",
       "skillPath": "skills/telnyx-numbers-compliance-javascript/SKILL.md",
-      "computedHash": "b90526ac9004c00209583dd116a9eee444a27713ecd0f2a547dea47d2b1fcb36"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-numbers-config-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "83354fd62ffeae70e69e993aaa6f53bd39e1c2c345e19bb73c23fe0b0755afda",
       "skillPath": "skills/telnyx-numbers-config-javascript/SKILL.md",
-      "computedHash": "e910bf4999ab55625709714fa64f8e699afa110c74e990b9f4d12fba0c87726a"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-numbers-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "ddc73d4f1b67d7e03093fb5b9ba8c5d7c351a5de49db616b0664d180370dabf0",
       "skillPath": "skills/telnyx-numbers-javascript/SKILL.md",
-      "computedHash": "1fbb3a8fdbbf011bf8433a838329132406ae5893cfdcd112dba9c30d50697010"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-numbers-services-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "862f149f9340931d1fbea9d6c3cd8d3e3550de47e2b8d8cfb69426b56a15b450",
       "skillPath": "skills/telnyx-numbers-services-javascript/SKILL.md",
-      "computedHash": "281f21d7aa3519c0cd7401eb2f124288331cdbcebcbbc578e2464a143fb74061"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-sip-curl": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "5792970564fa4669c4040657dbbff8295a4c07c28a0cbf2803f39b5affac6265",
       "skillPath": "skills/telnyx-sip-curl/SKILL.md",
-      "computedHash": "e92ae31d51e48ff0df3e635499679e3b8f843349de11c36039b1579e1a9aa04f"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-sip-integrations-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "e4ddcfc4f8e1e7edaa645c601b8c5840b9c176d5634df322eb270bbd9021cfdc",
       "skillPath": "skills/telnyx-sip-integrations-javascript/SKILL.md",
-      "computedHash": "ed7165addb347ef954874b00bd3e3c473b460a9cd5a1a12f89543db9a5ecb64b"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-sip-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "010c2df484b967499af6000009a4148d54a4090667ed9a14d95a427451ea735d",
       "skillPath": "skills/telnyx-sip-javascript/SKILL.md",
-      "computedHash": "20b353a7f7bf0eca0e335503ed3dfb089d45d111250c76e2c8411bc9fb623fe4"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-advanced-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "643304a84a457f834e5096626667a1faf41e3fc101ddfee8a7bd238b7865a0bc",
       "skillPath": "skills/telnyx-voice-advanced-javascript/SKILL.md",
-      "computedHash": "935950355357dc33fe410e9867a3f9b786a7ae8b8febed82bb3c5270c92dd9eb"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-conferencing-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "bda69437cf0c5d7ffc67f56872840dba56a7c57f951ecaafdffd03778205cf0b",
       "skillPath": "skills/telnyx-voice-conferencing-javascript/SKILL.md",
-      "computedHash": "76842b903dfb43c448284cf36753976370eca184f1f846e280809b5549b3bb2b"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-gather-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "fd96b30de0cc3f63d4621b19b05942a392d4cc7cd231a79994528513c2833342",
       "skillPath": "skills/telnyx-voice-gather-javascript/SKILL.md",
-      "computedHash": "16bc5d7e43c7f40cf3193f902cc98df463fddae956bd28d113f0ed2100f887dc"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "8963b56a9d86dea05736278b8bbfd3b2f3d54a94faa4b79c458df4de949c916c",
       "skillPath": "skills/telnyx-voice-javascript/SKILL.md",
-      "computedHash": "8b192ac63ee9e71756ac5675089c1ce664b5cb38f0cbcd8e8e996f0db2666460"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-media-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "9e5b4fe9279ce647e86d0ade4a4f58e86bb64156404097b8c255cc962fd8a8b9",
       "skillPath": "skills/telnyx-voice-media-javascript/SKILL.md",
-      "computedHash": "2c6ade6c0c9d8645979217e786eea261d6fa2650dce62bbf18eb38b8ccb96dab"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-voice-streaming-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "3ec10660e9a21f663d3023ce8001bcbbd5dcd36827e8255d7264d210998cf1ff",
       "skillPath": "skills/telnyx-voice-streaming-javascript/SKILL.md",
-      "computedHash": "5d0e8b6bf7952d1a976e45171f4dfc88ebc657b474c27c91337e606374566e13"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-webrtc-client-js": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "e80f27ac67e2a0cddd52b538faa453c6fbd06f71efbeaf9aa2fe1b726ba35741",
       "skillPath": "skills/telnyx-webrtc-client-js/SKILL.md",
-      "computedHash": "7134c4dfdfa3333c2305da0d7d64f81813a782a1eb894e0cbe7d0608d0c5e424"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     },
     "telnyx-webrtc-javascript": {
-      "source": "team-telnyx/ai",
-      "sourceType": "github",
+      "computedHash": "75cc5577924f45f76cb84f693304084a38b1fb590343c2700fae8f22f9887f6d",
       "skillPath": "skills/telnyx-webrtc-javascript/SKILL.md",
-      "computedHash": "a9133a524af025a22796988f4831ceb529f0cef95ca6fd63700c0812678761a4"
+      "source": "team-telnyx/ai",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
