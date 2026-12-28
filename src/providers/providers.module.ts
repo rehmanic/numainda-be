@@ -5,19 +5,29 @@ import {
   TTS_PROVIDER,
   LLM_PROVIDER,
   CALL_CONTROL_PROVIDER,
+  EMBEDDING_PROVIDER,
+  VECTOR_STORE,
 } from './interfaces/index.js';
 import { DeepgramSTTService } from './stt/deepgram/index.js';
 import { DeepgramTTSService } from './tts/deepgram/index.js';
 import { GeminiLLMService } from './llm/gemini/index.js';
 import { TelnyxCallControlService } from './call-control/telnyx/index.js';
+import { GeminiEmbeddingService } from './embedding/gemini/index.js';
+import { PineconeVectorStore } from './vector/pinecone/index.js';
+import { PgVectorStore } from './vector/pgvector/index.js';
+import { DatabaseModule } from '../database/database.module.js';
 
 @Module({
+  imports: [DatabaseModule],
   providers: [
     // ── Concrete provider services ──
     DeepgramSTTService,
     DeepgramTTSService,
     GeminiLLMService,
     TelnyxCallControlService,
+    GeminiEmbeddingService,
+    PineconeVectorStore,
+    PgVectorStore,
 
     // ── Call Control Provider (factory — swap implementation via env) ──
     {
@@ -104,12 +114,59 @@ import { TelnyxCallControlService } from './call-control/telnyx/index.js';
       },
       inject: [ConfigService, GeminiLLMService],
     },
+
+    // ── Embedding Provider (factory — swap implementation via env) ──
+    {
+      provide: EMBEDDING_PROVIDER,
+      useFactory: (
+        configService: ConfigService,
+        geminiEmbedding: GeminiEmbeddingService,
+      ) => {
+        const provider = configService
+          .get<string>('EMBEDDING_PROVIDER', 'gemini')
+          .toLowerCase();
+
+        switch (provider) {
+          case 'gemini':
+            return geminiEmbedding;
+          default:
+            throw new Error(`Unsupported embedding provider: ${provider}`);
+        }
+      },
+      inject: [ConfigService, GeminiEmbeddingService],
+    },
+
+    // ── Vector Store (factory — swap implementation via env) ──
+    {
+      provide: VECTOR_STORE,
+      useFactory: (
+        configService: ConfigService,
+        pineconeStore: PineconeVectorStore,
+        pgvectorStore: PgVectorStore,
+      ) => {
+        const store = configService
+          .get<string>('VECTOR_STORE', 'pinecone')
+          .toLowerCase();
+
+        switch (store) {
+          case 'pinecone':
+            return pineconeStore;
+          case 'pgvector':
+            return pgvectorStore;
+          default:
+            throw new Error(`Unsupported vector store: ${store}`);
+        }
+      },
+      inject: [ConfigService, PineconeVectorStore, PgVectorStore],
+    },
   ],
   exports: [
     CALL_CONTROL_PROVIDER,
     STT_PROVIDER,
     TTS_PROVIDER,
     LLM_PROVIDER,
+    EMBEDDING_PROVIDER,
+    VECTOR_STORE,
   ],
 })
 export class ProvidersModule {}

@@ -32,3 +32,16 @@ export type {
   ILLMProvider,
 } from './llm.interface.js';
 export { LLM_PROVIDER } from './llm.interface.js';
+
+export type { EmbeddingTask, IEmbeddingProvider } from './embedding.interface.js';
+export { EMBEDDING_PROVIDER } from './embedding.interface.js';
+
+export type {
+  VectorMetadataValue,
+  VectorMetadata,
+  VectorRecord,
+  VectorSearchHit,
+  VectorStoreStats,
+  IVectorStore,
+} from './vector-store.interface.js';
+export { VECTOR_STORE } from './vector-store.interface.js';

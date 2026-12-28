@@ -4,6 +4,8 @@ export {
   TTS_PROVIDER,
   CALL_CONTROL_PROVIDER,
   LLM_PROVIDER,
+  EMBEDDING_PROVIDER,
+  VECTOR_STORE,
 } from './interfaces/index.js';
 export type {
   AudioFormat,
@@ -25,5 +27,13 @@ export type {
   LLMConfig,
   LLMStreamChunk,
   ILLMProvider,
+  EmbeddingTask,
+  IEmbeddingProvider,
+  VectorMetadataValue,
+  VectorMetadata,
+  VectorRecord,
+  VectorSearchHit,
+  VectorStoreStats,
+  IVectorStore,
 } from './interfaces/index.js';
 export { AudioTranscoder } from './utils/index.js';

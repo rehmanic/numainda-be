@@ -13,3 +13,5 @@ export type { CallLogStatus, AmdResult } from './call-log.entity.js';
 
 export { InboundConfig } from './inbound-config.entity.js';
 
+export { KnowledgeDocument } from './knowledge-document.entity.js';
+

@@ -1,7 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
-import { Campaign, Lead, CallLog, InboundConfig } from './entities/index.js';
+import {
+  Campaign,
+  Lead,
+  CallLog,
+  InboundConfig,
+  KnowledgeDocument,
+} from './entities/index.js';
 
 @Module({
   imports: [
@@ -24,7 +30,7 @@ import { Campaign, Lead, CallLog, InboundConfig } from './entities/index.js';
           return {
             type: 'postgres',
             url: databaseUrl,
-            entities: [Campaign, Lead, CallLog, InboundConfig],
+            entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument],
             synchronize: configService.get<string>('DB_SYNCHRONIZE')
               ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
               : !isProd,
@@ -47,7 +53,7 @@ import { Campaign, Lead, CallLog, InboundConfig } from './entities/index.js';
           username: configService.get<string>('DB_USERNAME', 'postgres'),
           password: configService.get<string>('DB_PASSWORD', 'postgres'),
           database: configService.get<string>('DB_NAME', 'numainda'),
-          entities: [Campaign, Lead, CallLog, InboundConfig],
+          entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument],
           synchronize: configService.get<string>('DB_SYNCHRONIZE')
             ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
             : !isProd,
@@ -55,7 +61,13 @@ import { Campaign, Lead, CallLog, InboundConfig } from './entities/index.js';
         };
       },
     }),
-    TypeOrmModule.forFeature([Campaign, Lead, CallLog, InboundConfig]),
+    TypeOrmModule.forFeature([
+      Campaign,
+      Lead,
+      CallLog,
+      InboundConfig,
+      KnowledgeDocument,
+    ]),
   ],
   exports: [TypeOrmModule],
 })

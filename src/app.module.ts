@@ -13,6 +13,7 @@ import { DialerModule } from './dialer/dialer.module.js';
 import { WebhooksModule } from './webhooks/webhooks.module.js';
 import { CallLogsModule } from './call-logs/call-logs.module.js';
 import { InboundModule } from './inbound/inbound.module.js';
+import { KnowledgeModule } from './knowledge/knowledge.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { InboundModule } from './inbound/inbound.module.js';
     WebhooksModule,
     CallLogsModule,
     InboundModule,
+    KnowledgeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
