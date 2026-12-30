@@ -25,6 +25,13 @@ export interface CallEvent {
   data: Record<string, any>; // provider-specific payload
 }
 
+export interface CallStatus {
+  isAlive: boolean;
+  durationSeconds?: number;
+  startedAt?: Date;
+  endedAt?: Date;
+}
+
 export interface ICallControlProvider {
   readonly name: string;
 
@@ -32,6 +39,7 @@ export interface ICallControlProvider {
   answer(callId: string): Promise<void>;
   hangup(callId: string): Promise<void>;
   transfer(callId: string, to: string): Promise<void>;
+  getCallStatus(callId: string): Promise<CallStatus>;
 
   startMediaStream(callId: string, wsUrl: string): Promise<void>;
   stopMediaStream(callId: string): Promise<void>;

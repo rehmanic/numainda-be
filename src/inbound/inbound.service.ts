@@ -1,6 +1,6 @@
 import { Injectable, Inject, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { InboundConfig, CallLog } from '../database/entities/index.js';
 import {
@@ -68,14 +68,20 @@ export class InboundService {
   }> {
     const activeCall = await this.callLogRepo.findOne({
       where: [
-        { direction: 'inbound', status: 'initiated' },
-        { direction: 'inbound', status: 'ringing' },
-        { direction: 'inbound', status: 'answered' },
+        { direction: 'inbound', status: 'initiated', endedAt: IsNull() },
+        { direction: 'inbound', status: 'ringing', endedAt: IsNull() },
+        { direction: 'inbound', status: 'answered', endedAt: IsNull() },
       ],
       order: { createdAt: 'DESC' },
     });
 
     if (!activeCall) {
+      return { active: false };
+    }
+
+    const stillLive = await this.isInboundCallStillLive(activeCall);
+    if (!stillLive) {
+      await this.finalizeEndedCall(activeCall);
       return { active: false };
     }
 
@@ -86,6 +92,69 @@ export class InboundService {
       to: activeCall.metadata?.to,
       startedAt: activeCall.startedAt,
     };
+  }
+
+  private async isInboundCallStillLive(callLog: CallLog): Promise<boolean> {
+    if (this.voicePipeline.getSession(callLog.callSid)) {
+      return true;
+    }
+
+    try {
+      const status = await this.callControl.getCallStatus(callLog.callSid);
+      return status.isAlive;
+    } catch (err: any) {
+      this.logger.warn(
+        `Could not verify live status for call ${callLog.callSid}: ${err.message}`,
+      );
+      // Keep showing the banner if Telnyx cannot be reached.
+      return true;
+    }
+  }
+
+  private async finalizeEndedCall(callLog: CallLog): Promise<void> {
+    let endedAt = new Date();
+    let durationSeconds = callLog.durationSeconds || 0;
+
+    try {
+      const status = await this.callControl.getCallStatus(callLog.callSid);
+      if (status.endedAt) {
+        endedAt = status.endedAt;
+      }
+      if (typeof status.durationSeconds === 'number') {
+        durationSeconds = status.durationSeconds;
+      }
+    } catch {
+      // Fall back to local timestamps if Telnyx status is unavailable.
+    }
+
+    if (!durationSeconds && callLog.startedAt) {
+      durationSeconds = Math.max(
+        0,
+        Math.round(
+          (endedAt.getTime() - new Date(callLog.startedAt).getTime()) / 1000,
+        ),
+      );
+    }
+
+    try {
+      const transcript = this.voicePipeline.endSession(callLog.callSid);
+      callLog.transcript = transcript;
+    } catch {
+      // Session already ended or never started.
+    }
+
+    callLog.endedAt = endedAt;
+    callLog.durationSeconds = durationSeconds;
+    if (callLog.status === 'answered') {
+      callLog.status = 'completed';
+    } else if (callLog.status === 'initiated' || callLog.status === 'ringing') {
+      callLog.status = 'no_answer';
+    }
+
+    await this.callLogRepo.save(callLog);
+    this.logger.log(
+      `Marked inbound call ${callLog.callSid} as ${callLog.status} after detecting it already ended`,
+    );
   }
 
   async takeoverCall(
@@ -136,7 +205,15 @@ export class InboundService {
     );
 
     // 3. Execute Telnyx Call Control transfer
-    await this.callControl.transfer(callId, destination);
+    try {
+      await this.callControl.transfer(callId, destination);
+    } catch (err: any) {
+      const message = String(err.message || '');
+      if (message.includes('90018') || message.includes('Call has already ended')) {
+        await this.finalizeEndedCall(callLog);
+      }
+      throw err;
+    }
 
     callLog.transferredTo = destination;
     await this.callLogRepo.save(callLog);

@@ -23,6 +23,7 @@ describe('InboundService', () => {
 
     mockCallControl = {
       transfer: jest.fn().mockResolvedValue(undefined),
+      getCallStatus: jest.fn().mockResolvedValue({ isAlive: true }),
     };
 
     mockVoicePipeline = {
@@ -68,6 +69,34 @@ describe('InboundService', () => {
     expect(active.active).toBe(true);
     expect(active.callId).toBe('v2:inbound-123');
     expect(active.from).toBe('+15551234567');
+  });
+
+  it('should clear a stale inbound call that Telnyx reports as ended', async () => {
+    const startedAt = new Date(Date.now() - 60000);
+    mockCallLogRepo.findOne.mockResolvedValue({
+      callSid: 'v2:inbound-ended',
+      direction: 'inbound',
+      status: 'answered',
+      startedAt,
+      durationSeconds: 0,
+      metadata: { from: '+15551234567' },
+    });
+    mockVoicePipeline.getSession.mockReturnValue(undefined);
+    mockCallControl.getCallStatus.mockResolvedValue({
+      isAlive: false,
+      durationSeconds: 51,
+      endedAt: new Date(),
+    });
+
+    const active = await service.getActiveInboundCall();
+
+    expect(active.active).toBe(false);
+    expect(mockCallLogRepo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 'completed',
+        durationSeconds: 51,
+      }),
+    );
   });
 
   it('should take over active inbound call and transfer to SIP WebRTC client', async () => {
