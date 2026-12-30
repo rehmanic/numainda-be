@@ -21,6 +21,7 @@ export type {
   DialOptions,
   CallEventType,
   CallEvent,
+  CallStatus,
   ICallControlProvider,
 } from './call-control.interface.js';
 export { CALL_CONTROL_PROVIDER } from './call-control.interface.js';

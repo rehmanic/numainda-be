@@ -5,6 +5,7 @@ import type {
   DialOptions,
   CallEvent,
   CallEventType,
+  CallStatus,
   AudioFormat,
 } from '../../interfaces/index.js';
 
@@ -105,6 +106,32 @@ export class TelnyxCallControlService implements ICallControlProvider {
 
   async transfer(callId: string, to: string): Promise<void> {
     await this.request(`/calls/${callId}/actions/transfer`, 'POST', { to });
+  }
+
+  async getCallStatus(callId: string): Promise<CallStatus> {
+    try {
+      const res = await this.request<{
+        data?: {
+          is_alive?: boolean;
+          call_duration?: number;
+          start_time?: string;
+          end_time?: string;
+        };
+      }>(`/calls/${encodeURIComponent(callId)}`, 'GET');
+
+      const data = res.data || {};
+      return {
+        isAlive: Boolean(data.is_alive),
+        durationSeconds: data.call_duration,
+        startedAt: data.start_time ? new Date(data.start_time) : undefined,
+        endedAt: data.end_time ? new Date(data.end_time) : undefined,
+      };
+    } catch (err: any) {
+      if (String(err.message || '').includes('Telnyx API error (404)')) {
+        return { isAlive: false };
+      }
+      throw err;
+    }
   }
 
   async startMediaStream(callId: string, wsUrl: string): Promise<void> {

@@ -21,6 +21,29 @@ describe('TelnyxCallControlService', () => {
     expect(service.name).toBe('telnyx');
   });
 
+  it('should retrieve call status from Telnyx', async () => {
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          is_alive: false,
+          call_duration: 51,
+          start_time: '2026-12-30T05:55:00Z',
+          end_time: '2026-12-30T05:55:51Z',
+        },
+      }),
+    });
+
+    const status = await service.getCallStatus('v3:test-call-id');
+
+    expect(status.isAlive).toBe(false);
+    expect(status.durationSeconds).toBe(51);
+    expect((global as any).fetch).toHaveBeenCalledWith(
+      'https://api.telnyx.com/v2/calls/v3%3Atest-call-id',
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
   it('should parse call.answered webhook event correctly', () => {
     const event = service.parseWebhookEvent(
       {

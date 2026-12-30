@@ -7,6 +7,7 @@ import {
   CallLog,
   InboundConfig,
   KnowledgeDocument,
+  Integration,
 } from './entities/index.js';
 
 @Module({
@@ -30,7 +31,7 @@ import {
           return {
             type: 'postgres',
             url: databaseUrl,
-            entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument],
+            entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument, Integration],
             synchronize: configService.get<string>('DB_SYNCHRONIZE')
               ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
               : !isProd,
@@ -53,7 +54,7 @@ import {
           username: configService.get<string>('DB_USERNAME', 'postgres'),
           password: configService.get<string>('DB_PASSWORD', 'postgres'),
           database: configService.get<string>('DB_NAME', 'numainda'),
-          entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument],
+          entities: [Campaign, Lead, CallLog, InboundConfig, KnowledgeDocument, Integration],
           synchronize: configService.get<string>('DB_SYNCHRONIZE')
             ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
             : !isProd,
@@ -67,6 +68,7 @@ import {
       CallLog,
       InboundConfig,
       KnowledgeDocument,
+      Integration,
     ]),
   ],
   exports: [TypeOrmModule],

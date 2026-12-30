@@ -1,5 +1,8 @@
 import dns from 'node:dns';
+import net from 'node:net';
 dns.setDefaultResultOrder('ipv4first');
+// Node's 250ms default aborts connections on slower networks with ETIMEDOUT.
+net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';

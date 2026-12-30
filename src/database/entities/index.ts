@@ -15,3 +15,6 @@ export { InboundConfig } from './inbound-config.entity.js';
 
 export { KnowledgeDocument } from './knowledge-document.entity.js';
 
+export { Integration } from './integration.entity.js';
+export type { IntegrationProvider } from './integration.entity.js';
+
