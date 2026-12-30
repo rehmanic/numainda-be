@@ -14,6 +14,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 import { CallLogsModule } from './call-logs/call-logs.module.js';
 import { InboundModule } from './inbound/inbound.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { KnowledgeModule } from './knowledge/knowledge.module.js';
     CallLogsModule,
     InboundModule,
     KnowledgeModule,
+    IntegrationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
